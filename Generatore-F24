@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulatore Modello F24 – Versione Education</title>
+<style>
+:root{--ink:#14284b;--mut:#5b6b85;--ac:#2457a6;--ac2:#1b4486;--ln:#cfd9e8;font-family:Inter,"Segoe UI",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-size:14px;background:linear-gradient(135deg,#dfe9f7 0%,#f3f0fb 50%,#e0f0f2 100%) fixed;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(520px 380px at 8% 8%,rgba(60,120,220,.28),transparent 70%),radial-gradient(540px 420px at 94% 28%,rgba(120,90,220,.20),transparent 70%),radial-gradient(560px 440px at 40% 100%,rgba(30,170,160,.22),transparent 70%)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.notice{background:rgba(255,244,214,.9);color:#7a4b00;text-align:center;font-size:12px;padding:5px 10px;border-bottom:1px solid #ecd9a3}
+.glass,.card,.top,.dock{background:rgba(255,255,255,.58);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border:1px solid rgba(255,255,255,.8);box-shadow:0 8px 30px rgba(31,64,120,.10)}
+.top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;padding:10px 22px;border-radius:0;border-width:0 0 1px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo{background:var(--ac);color:#fff;font-weight:800;border-radius:9px;padding:6px 9px;letter-spacing:.02em}
+.brand h1{font-size:16px;margin:0;line-height:1.1}
+.brand small{color:var(--mut)}
+.seg{display:flex;background:rgba(36,87,166,.10);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:8px;padding:7px 14px;color:var(--ac2)}
+.seg button.on{background:#fff;font-weight:700;box-shadow:0 1px 4px rgba(20,40,80,.15)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.acts select,.ghost{background:rgba(255,255,255,.75);border:1px solid var(--ln);border-radius:9px;padding:8px 11px}
+.primary{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:600;box-shadow:0 4px 14px rgba(36,87,166,.35)}
+.primary:hover{background:var(--ac2)}
+.primary.big{font-size:16px;padding:12px 30px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid rgba(36,87,166,.45);outline-offset:1px}
+main{max-width:1120px;margin:0 auto;padding:18px 16px 8px}
+.tip{border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:14px;border-left:4px solid var(--ac)}
+.card{border-radius:16px;padding:16px 18px;margin-bottom:16px}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ch h2{font-size:15px;margin:0;font-weight:700}
+.chip{background:rgba(36,87,166,.12);color:var(--ac2);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600}
+#ttl{margin-left:auto}
+.g{display:grid;grid-template-columns:repeat(12,1fr);gap:10px 12px}
+.g label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--mut);grid-column:span var(--s,2)}
+.g input,.f input,.f select{border:1px solid var(--ln);border-radius:8px;background:rgba(255,255,255,.88);padding:7px 8px;font-size:13px;color:var(--ink);min-width:0;width:100%}
+.g input:focus,.f input:focus,.f select:focus{border-color:var(--ac)}
+.sc{overflow-x:auto}
+table.f{width:100%;border-collapse:separate;border-spacing:4px 3px;min-width:860px}
+.f th{font-size:10.5px;font-weight:600;color:var(--mut);text-align:left;padding:2px 3px;vertical-align:bottom}
+.f th.c{width:38px}.f th.m{width:12%}
+.f td{padding:0}
+.f input.m{text-align:right}
+.f td.k{text-align:center}
+.f td.k input{width:auto;accent-color:var(--ac)}
+.f tfoot td{font-weight:700;font-size:12.5px;padding:7px 8px}
+.f tfoot .r{text-align:right;color:var(--mut);font-weight:600}
+.f tfoot .m{text-align:right;background:rgba(36,87,166,.09);border-radius:8px}
+.f tr.hl input,.f tr.hl select{background:#fff3b0}
+.info{width:16px;height:16px;border-radius:50%;border:1px solid var(--ac);background:#fff;color:var(--ac);font:italic 700 10px Georgia,serif;line-height:1;padding:0;margin-left:5px;vertical-align:middle;cursor:help}
+#sectip{position:fixed;z-index:30;width:310px;padding:12px 14px;border-radius:12px;font-size:12.5px;line-height:1.45;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border:1px solid var(--ln);box-shadow:0 10px 30px rgba(20,40,80,.22)}
+#sectip ul{margin:6px 0 0;padding-left:16px}#sectip li{margin-bottom:4px}
+body[data-m=o] #sem,body[data-m=s] #ord{display:none}
+.dock{position:sticky;bottom:12px;z-index:4;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;border-radius:16px;padding:12px 20px;margin-top:4px}
+.sum{display:flex;flex-wrap:wrap;gap:6px 26px;color:var(--mut);font-size:13px}
+.sum b{color:var(--ink);font-size:16px;margin-left:6px}.sum .sf b{color:var(--ac2);font-size:19px}
+dialog{border:0;padding:0;width:min(1000px,96vw);max-height:90vh;border-radius:18px;background:rgba(255,255,255,.88);backdrop-filter:blur(20px);box-shadow:0 24px 70px rgba(10,25,60,.4);color:var(--ink)}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(15,30,60,.45);backdrop-filter:blur(3px)}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:14px 20px}
+.ph h2{margin:0;font-size:17px}
+.ph button{background:transparent;border:0;font-size:20px;color:var(--mut)}
+.pb{padding:0 20px}
+#q{width:100%;padding:11px 13px;font-size:15px;border:1px solid var(--ln);border-radius:10px;background:#fff}
+#chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#chips button{border:1px solid var(--ln);background:rgba(255,255,255,.8);border-radius:20px;padding:5px 13px}
+#chips button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+#note{background:#fff8dc;border:1px solid #ecd9a3;border-radius:10px;padding:8px 11px;font-size:13px;margin-bottom:8px}
+#note:empty{display:none}
+.tw{overflow:auto;flex:1;padding:0 20px 14px}
+#res{width:100%;border-collapse:collapse;font-size:13px}
+#res th{position:sticky;top:0;background:#eef3fa;text-align:left;padding:7px;font-size:12px;color:var(--mut)}
+#res td{padding:7px;border-bottom:1px solid #dde5f1;vertical-align:top}
+#res td b{font-size:15px}
+.bd{display:inline-block;border-radius:6px;padding:1px 8px;background:rgba(36,87,166,.10);color:var(--ac2);font-size:12px;white-space:nowrap}
+.a{white-space:nowrap}
+.a button{border:1px solid var(--ln);background:#fff;border-radius:7px;padding:5px 9px;margin-right:4px}
+.a .use{background:var(--ac);border-color:var(--ac);color:#fff}
+.ro{font-size:12px;color:#7a4b00}
+#cnt{padding:8px 20px;font-size:12px;color:var(--mut);border-top:1px solid #dde5f1}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;max-width:min(560px,92vw);z-index:40;display:none;font-size:13px}
+#toast.w{background:#7a3d00}
+@media(max-width:700px){.g label{grid-column:span 12!important}.brand{width:100%}}
+@media print{.top,.dock,dialog,#toast,.notice,#sectip{display:none!important}}
+
+</style>
+</head>
+<body data-m="o">
+<div class="notice">Simulatore ad uso didattico – i documenti prodotti non sono validi per il pagamento</div>
+<header class="top">
+  <div class="brand"><span class="logo">F24</span><div><h1>Simulatore Modello F24</h1><small>Versione Education</small></div></div>
+  <div class="seg" role="group" aria-label="Scelta del modello">
+    <button data-m="o" class="on">F24 Ordinario</button>
+    <button data-m="s">F24 Semplificato</button>
+  </div>
+  <div class="acts">
+    <select id="cs" aria-label="Casi di studio"></select>
+    <button class="ghost" id="rst">Azzera</button>
+    <button class="primary" id="open">🔍 Visualizza e Trova Codice</button>
+  </div>
+</header>
+<main>
+  <div class="tip glass" id="tip" hidden></div>
+  <div class="sheet">
+    <section class="card">
+      <div class="ch"><h2>Contribuente</h2><span class="chip" id="ttl">MODELLO F24 ORDINARIO</span></div>
+      <div class="g">
+        <label style="--s:3">Codice fiscale<input data-c="cf" maxlength="16"></label>
+        <label style="--s:5">Cognome, denominazione o ragione sociale<input data-c="cogn"></label>
+        <label style="--s:4">Nome<input data-c="nome"></label>
+        <label style="--s:2">Data di nascita<input data-c="nasc" placeholder="gg/mm/aaaa"></label>
+        <label style="--s:1">Sesso<input data-c="sesso" maxlength="1"></label>
+        <label style="--s:4">Comune (o Stato estero) di nascita<input data-c="comn"></label>
+        <label style="--s:1">Prov.<input data-c="pvn" maxlength="2"></label>
+        <label style="--s:4">Domicilio fiscale<input data-c="dom"></label>
+      </div>
+    </section>
+    <div id="ord"></div>
+    <div id="sem"></div>
+  </div>
+  <div class="dock">
+    <div class="sum"><span>Totale a debito<b id="fD">0,00</b></span><span>Totale a credito<b id="fC">0,00</b></span><span class="sf">Saldo finale<b id="fS">0,00</b></span></div>
+    <button class="primary big" id="go">Produci F24</button>
+  </div>
+</main>
+
+<dialog id="pr">
+  <div class="ph"><h2>Prontuario codici tributo e causali</h2><button id="cl" aria-label="Chiudi">✕</button></div>
+  <div class="pb">
+    <input id="q" type="search" placeholder="Cerca per codice (6001, 3918, PXX) o parola chiave (bollo, ravvedimento, acconto, forfettario, seconda casa)" autocomplete="off">
+    <div id="chips"></div>
+    <div id="note"></div>
+  </div>
+  <div class="tw"><table id="res"></table></div>
+  <div id="cnt"></div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+/* ===== DATABASE: codice|descrizione|categoria|sezione|parole chiave ===== */
+const RAW=`
+6001|IVA mensile – Gennaio|IVA|ER
+6002|IVA mensile – Febbraio|IVA|ER
+6003|IVA mensile – Marzo|IVA|ER
+6004|IVA mensile – Aprile|IVA|ER
+6005|IVA mensile – Maggio|IVA|ER
+6006|IVA mensile – Giugno|IVA|ER
+6007|IVA mensile – Luglio|IVA|ER
+6008|IVA mensile – Agosto|IVA|ER
+6009|IVA mensile – Settembre|IVA|ER
+6010|IVA mensile – Ottobre|IVA|ER
+6011|IVA mensile – Novembre|IVA|ER
+6012|IVA mensile – Dicembre|IVA|ER
+6013|Acconto IVA mensile (versamento di dicembre)|IVA|ER
+6031|IVA trimestrale – 1° trimestre (gennaio–marzo)|IVA|ER
+6032|IVA trimestrale – 2° trimestre (aprile–giugno)|IVA|ER
+6033|IVA trimestrale – 3° trimestre (luglio–settembre)|IVA|ER
+6034|IVA trimestrale – 4° trimestre (regimi speciali, art. 74)|IVA|ER
+6035|Acconto IVA trimestrale|IVA|ER
+6099|Saldo IVA annuale – versamento in base alla dichiarazione annuale|IVA|ER
+1668|Interessi pagamento dilazionato imposte erariali (rateazione)|IVA|ER|rate irpef ires
+1991|Interessi sul ravvedimento – IVA|IVA|ER
+8904|Sanzioni pecuniarie imposte sostitutive / IVA (ravvedimento)|IVA|ER
+4001|IRPEF saldo|IRPEF|ER
+4033|IRPEF acconto 1ª rata|IRPEF|ER
+4034|IRPEF acconto 2ª rata o acconto in unica soluzione|IRPEF|ER
+1790|Imposta sostitutiva regime forfettario – acconto 1ª rata|IRPEF|ER|forfettari partita iva
+1791|Imposta sostitutiva regime forfettario – acconto 2ª rata o unica soluzione|IRPEF|ER|forfettari partita iva
+1792|Imposta sostitutiva regime forfettario – saldo|IRPEF|ER|forfettari partita iva
+1840|Cedolare secca locazioni – acconto 1ª rata|IRPEF|ER|affitti
+1841|Cedolare secca locazioni – acconto 2ª rata o unica soluzione|IRPEF|ER|affitti
+1842|Cedolare secca locazioni – saldo|IRPEF|ER|affitti
+1001|Ritenute su retribuzioni, pensioni, trasferte, mensilità aggiuntive e relativo conguaglio (lavoro dipendente)|IRPEF|ER|sostituto d'imposta
+1002|Ritenute su emolumenti arretrati|IRPEF|ER|sostituto d'imposta
+1004|Ritenute su redditi assimilati a quelli di lavoro dipendente|IRPEF|ER|sostituto d'imposta
+1012|Ritenute su indennità per cessazione di rapporto di lavoro (TFR)|IRPEF|ER|sostituto d'imposta liquidazione
+1038|Ritenute su provvigioni per commissione, agenzia, mediazione e rappresentanza di commercio|IRPEF|ER|sostituto d'imposta
+1040|Ritenute su redditi di lavoro autonomo (compensi per arti e professioni)|IRPEF|ER|sostituto d'imposta professionisti
+1989|Interessi sul ravvedimento – IRPEF|IRPEF|ER
+8901|Sanzione pecuniaria IRPEF (ravvedimento)|IRPEF|ER
+8906|Sanzione pecuniaria sostituti d'imposta (ritenute) – ravvedimento|IRPEF|ER
+3801|Addizionale regionale IRPEF – saldo|ADD|RG
+3802|Addizionale regionale IRPEF trattenuta dal sostituto d'imposta|ADD|RG
+1994|Interessi sul ravvedimento – addizionale regionale|ADD|RG
+8902|Sanzione pecuniaria addizionale regionale IRPEF (ravvedimento)|ADD|RG
+3800|IRAP saldo|ADD|RG
+3812|IRAP acconto 1ª rata|ADD|RG
+3813|IRAP acconto 2ª rata o acconto in unica soluzione|ADD|RG
+3858|IRAP versamento mensile (amministrazioni statali ed enti pubblici)|ADD|RG
+3805|Interessi pagamento dilazionato tributi regionali (rateazione)|ADD|RG
+1993|Interessi sul ravvedimento – IRAP|ADD|RG
+8907|Sanzione pecuniaria IRAP (ravvedimento)|ADD|RG
+9415|IRAP e relativi interessi da accertamento con adesione|ADD|RG
+9971|Sanzioni pecuniarie IRAP (atti di accertamento e contestazione)|ADD|RG
+3883|IRAP – utilizzo in compensazione del credito d'imposta (art. 1, c. 21, L. 190/2014)|ADD|RG
+3843|Addizionale comunale IRPEF – autotassazione – acconto|ADD|EL
+3844|Addizionale comunale IRPEF – autotassazione – saldo|ADD|EL
+3847|Addizionale comunale IRPEF trattenuta dal sostituto d'imposta – acconto|ADD|EL
+3848|Addizionale comunale IRPEF trattenuta dal sostituto d'imposta – saldo|ADD|EL
+1998|Interessi sul ravvedimento – addizionale comunale|ADD|EL
+8926|Sanzione pecuniaria addizionale comunale IRPEF (ravvedimento)|ADD|EL
+3912|IMU – abitazione principale e pertinenze (solo categorie di lusso A/1, A/8, A/9) – quota Comune|IMU|EL|prima casa
+3913|IMU – fabbricati rurali ad uso strumentale – quota Comune|IMU|EL
+3914|IMU – terreni agricoli – quota Comune|IMU|EL
+3916|IMU – aree fabbricabili – quota Comune|IMU|EL
+3918|IMU – altri fabbricati (seconde case, uffici, negozi, box non pertinenziali) – quota Comune|IMU|EL|seconda casa seconde case
+3939|IMU – fabbricati costruiti e destinati dall'impresa costruttrice alla vendita (beni merce)|IMU|EL
+3925|IMU – immobili ad uso produttivo gruppo catastale D – quota Stato (aliquota base 0,76%)|IMU|EL
+3930|IMU – immobili ad uso produttivo gruppo catastale D – incremento Comune|IMU|EL
+3923|IMU – interessi da accertamento (Comune)|IMU|EL
+3924|IMU – sanzioni da accertamento (Comune)|IMU|EL
+3915|IMU – terreni, quota Stato (storico, anno d'imposta 2012)|IMU|EL
+3917|IMU – aree fabbricabili, quota Stato (storico, anno d'imposta 2012)|IMU|EL
+3919|IMU – altri fabbricati, quota Stato (storico, anno d'imposta 2012)|IMU|EL
+2001|IRES acconto 1ª rata|IRES|ER|societa srl
+2002|IRES acconto 2ª rata o acconto in unica soluzione|IRES|ER|societa srl
+2003|IRES saldo|IRES|ER|societa srl
+2048|IRES aliquota ridotta (premiale) – acconto 2ª rata o unica soluzione|IRES|ER|L. 207/2024
+2049|IRES aliquota ridotta (premiale) – saldo|IRES|ER|L. 207/2024
+1990|Interessi sul ravvedimento – IRES|IRES|ER
+8918|Sanzione pecuniaria IRES (ravvedimento)|IRES|ER
+2013|Addizionale IRES 4% settore petrolifero ed energetico – acconto 1ª rata|IRES|ER
+2014|Addizionale IRES 4% settore petrolifero ed energetico – acconto 2ª rata|IRES|ER
+2015|Addizionale IRES 4% settore petrolifero ed energetico – saldo|IRES|ER
+2018|Maggiorazione IRES 10,5% società di comodo / non operative – acconto 1ª rata|IRES|ER
+2019|Maggiorazione IRES 10,5% società di comodo / non operative – acconto 2ª rata|IRES|ER
+2020|Maggiorazione IRES 10,5% società di comodo / non operative – saldo|IRES|ER
+2025|Addizionale IRES 3,5% intermediari finanziari e creditizi – acconto 1ª rata|IRES|ER
+2026|Addizionale IRES 3,5% intermediari finanziari e creditizi – acconto 2ª rata|IRES|ER
+2027|Addizionale IRES 3,5% intermediari finanziari e creditizi – saldo|IRES|ER
+9001|IRES – somme dovute a seguito di controllo automatizzato (avviso bonario, art. 36-bis)|IRES|ER
+9006|IRES – somme dovute a seguito di controllo formale (avviso bonario, art. 36-ter)|IRES|ER
+9400|IRES – accertamento con adesione e relativi interessi|IRES|ER
+AF|Artigiani – contributi sul minimale (rate fisse)|INPS|INPS
+CF|Commercianti – contributi sul minimale (rate fisse)|INPS|INPS
+AP|Artigiani – contributi eccedenti il minimale (acconti e saldo)|INPS|INPS
+CP|Commercianti – contributi eccedenti il minimale (acconti e saldo)|INPS|INPS
+APR|Artigiani – rateazione contributi eccedenti il minimale|INPS|INPS
+CPR|Commercianti – rateazione contributi eccedenti il minimale|INPS|INPS
+AFI|Artigiani – interessi e sanzioni su contributi fissi|INPS|INPS
+CFI|Commercianti – interessi e sanzioni su contributi fissi|INPS|INPS
+API|Artigiani – interessi e sanzioni su contributi a percentuale|INPS|INPS
+CPI|Commercianti – interessi e sanzioni su contributi a percentuale|INPS|INPS
+PXX|Gestione Separata – professionisti senza altra cassa (aliquota piena, saldo e acconti)|INPS|INPS|forfettario partita iva
+P10|Gestione Separata – professionisti già pensionati o iscritti ad altra forma obbligatoria (aliquota ridotta)|INPS|INPS
+PXXR|Gestione Separata – rateazione contributi professionisti (aliquota piena)|INPS|INPS
+P10R|Gestione Separata – rateazione contributi professionisti (aliquota ridotta)|INPS|INPS
+CXX|Gestione Separata – collaboratori (co.co.co., amministratori, occasionali oltre 5.000 €) non assicurati altrove|INPS|INPS
+C10|Gestione Separata – collaboratori già pensionati o iscritti ad altra forma obbligatoria|INPS|INPS
+DPPI|Gestione Separata – interessi su rateazione o ravvedimento (professionisti)|INPS|INPS
+DM10|Lavoratori dipendenti – contributi correnti (denuncia mensile UniEmens)|INPS|INPS|aziende
+RC01|Regolarizzazioni contributive – recupero contributi insoluti|INPS|INPS|aziende
+DMRA|Dilazione INPS – versamento rateale di contributi in ritardo|INPS|INPS|aziende rata
+TFR2|Quote TFR al Fondo di Tesoreria INPS|INPS|INPS|aziende
+0003|INARCASSA (ingegneri e architetti) – codice ente|INPS|AE|cassa
+E080|INARCASSA – causale contribuzione soggettiva/integrativa (codice ente 0003)|INPS|AE|cassa
+E081|INARCASSA – causale maternità (codice ente 0003)|INPS|AE|cassa
+0004|CIPAG (geometri) – codice ente|INPS|AE|cassa
+0005|ENPAPI (infermieri) – codice ente|INPS|AE|cassa
+0006|ENPAB (biologi) – codice ente|INPS|AE|cassa
+0007|ENPACL (consulenti del lavoro) – codice ente|INPS|AE|cassa
+0008|EPPI (periti industriali) – codice ente|INPS|AE|cassa
+0009|ENPAP (psicologi) – codice ente|INPS|AE|cassa
+0010|EPAP (attuari, chimici, dottori agronomi e forestali, geologi) – codice ente|INPS|AE|cassa
+2521|Bollo su fatture elettroniche – 1° trimestre|BOLLO|ER|e-fatture forfettari
+2522|Bollo su fatture elettroniche – 2° trimestre|BOLLO|ER|e-fatture forfettari
+2523|Bollo su fatture elettroniche – 3° trimestre|BOLLO|ER|e-fatture forfettari
+2524|Bollo su fatture elettroniche – 4° trimestre|BOLLO|ER|e-fatture forfettari
+2525|Bollo su fatture elettroniche – sanzioni per ravvedimento|BOLLO|ER|e-fatture
+2526|Bollo su fatture elettroniche – interessi per ravvedimento|BOLLO|ER|e-fatture
+A400|Bollo e-fatture – imposta dovuta a seguito di controllo automatizzato (avviso bonario)|BOLLO|ER|e-fatture
+A401|Bollo e-fatture – interessi dovuti a seguito di controllo automatizzato (avviso bonario)|BOLLO|ER|e-fatture
+A002|Bollo e-fatture – sanzioni dovute a seguito di controllo automatizzato (avviso bonario)|BOLLO|ER|e-fatture
+2501|Bollo su libri, registri e altri documenti informatici rilevanti ai fini tributari|BOLLO|ER|libri contabili
+2502|Bollo su documenti informatici – sanzioni per ravvedimento|BOLLO|ER|libri contabili
+2503|Bollo su documenti informatici – interessi per ravvedimento|BOLLO|ER|libri contabili
+2505|Bollo virtuale – rata|BOLLO|ER
+2506|Bollo virtuale – acconto|BOLLO|ER
+2507|Bollo virtuale – sanzioni|BOLLO|ER
+2508|Bollo virtuale – interessi|BOLLO|ER
+1552|Bollo su atti privati (scritture private e contratti da registrare)|BOLLO|ER
+1553|Bollo su atti privati – sanzioni per ravvedimento|BOLLO|ER
+1554|Bollo su atti privati – interessi per ravvedimento|BOLLO|ER
+1560|Bollo su conti correnti, libretti di risparmio e prodotti finanziari (intermediari)|BOLLO|ER
+1505|Bollo su locazione e affitto di beni immobili (contratti non in cedolare secca)|BOLLO|ELIDE|affitto
+1573|Bollo su contratti di appalto pubblico|BOLLO|ELIDE
+456T|Bollo su istanze, atti e certificati|BOLLO|F23
+`;
+const DB=RAW.trim().split('\n').map(l=>{const[a,b,c,d,k]=l.split('|');return{code:a,desc:b,cat:c,sec:d,kw:k||'',kind:d=='AE'&&/^00\d\d$/.test(a)?'ente':'c'}});
+const CAT={IVA:'IVA',IRPEF:'IRPEF e Ritenute',ADD:'Addizionali e IRAP',IMU:'IMU e Tributi Locali',IRES:'IRES',INPS:'INPS e Casse',BOLLO:'Imposta di Bollo'};
+const SEC={ER:'Erario',RG:'Regioni',EL:'IMU / Enti locali',INPS:'INPS',AE:'Altri enti',ELIDE:'F24 ELIDE',F23:'F23'};
+const BLK={INPS:1,AE:1,ELIDE:1,F23:1};
+const NOTE={
+IMU:"Ravvedimento IMU: non si usano 3923 e 3924. Si sommano imposta, sanzione e interessi sul codice tributo dell'immobile (es. 3918), barrando la casella «Ravv.». Nel campo «Codice ente» va il codice catastale del Comune (es. L219 per Torino).",
+INPS:"Le causali INPS e i codici degli Altri enti previdenziali (casse professionali) si versano solo con l'F24 Ordinario.",
+BOLLO:"1505 e 1573 (F24 ELIDE) e 456T (F23) sono presenti solo per consultazione: non si compilano in questo simulatore.",
+ADD:"Nella sezione Regioni va indicato il codice regione; per le addizionali comunali (sezione IMU e altri tributi locali) il codice catastale del Comune."};
+const WM={
+INPS:c=>`Le causali INPS (${c}) richiedono l'F24 Ordinario: vanno nella sezione INPS, che il Semplificato non prevede.`,
+AE:c=>`Il codice ${c} riguarda gli Altri enti previdenziali e assicurativi (casse professionali): richiede l'F24 Ordinario.`,
+ELIDE:c=>`Il codice ${c} si versa con il modello F24 ELIDE (locazioni e appalti), non con l'F24 Semplificato.`,
+F23:c=>`Il codice ${c} si versa con il modello F23, non con l'F24 Semplificato.`};
+
+/* ===== STRUTTURA DEI MODELLI ===== */
+const deb=['deb','Importi a debito versati','m'],cred=['cred','Importi a credito compensati','m'];
+const S={
+ER:{n:'Erario',L:'AB',r:6,c:[['tributo','Codice tributo'],['rate','Rateazione / regione / prov. / mese rif.'],['anno','Anno di riferimento'],deb,cred]},
+INPS:{n:'INPS',L:'CD',r:4,c:[['sede','Codice sede'],['caus','Causale contributo'],['matr','Matricola INPS / codice INPS / filiale azienda'],['da','Periodo di riferimento da mm/aaaa'],['a','a mm/aaaa'],deb,cred]},
+RG:{n:'Regioni',L:'EF',r:4,c:[['reg','Codice regione'],['tributo','Codice tributo'],['rate','Rateazione / mese rif.'],['anno','Anno di riferimento'],deb,cred]},
+EL:{n:'IMU e altri tributi locali',L:'GH',r:6,c:[['ente','Codice ente / codice'],['ravv','Ravv.','c'],['imm','Immob. variati','c'],['acc','Acc.','c'],['sal','Saldo','c'],['nimm','N. immobili'],['tributo','Codice tributo'],['rate','Rateazione / mese rif.'],['anno','Anno di riferimento'],['detr','Detrazione','m'],deb,cred]},
+AE:{n:'Altri enti previdenziali e assicurativi',L:'IL',r:3,c:[['ente','Codice ente'],['sede','Codice sede'],['caus','Causale contributo'],['matr','Codice posizione / identificativo'],['da','Periodo di riferimento da mm/aaaa'],['a','a mm/aaaa'],deb,cred]},
+SM:{n:'Motivo del pagamento',L:null,r:10,c:[['sez','Sezione','s'],['tributo','Codice tributo'],['ente','Codice ente'],['ravv','Ravv.','c'],['imm','Immob. variati','c'],['acc','Acc.','c'],['sal','Saldo','c'],['nimm','N. immobili'],['rate','Rateazione / mese rif.'],['anno','Anno di riferimento'],['detr','Detrazione','m'],deb,cred]}
+};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const nz=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const num=v=>{const n=parseFloat(String(v).replace(/\./g,'').replace(',','.'));return isNaN(n)?0:n};
+const fmt=n=>{const[a,b]=Math.abs(n).toFixed(2).split('.');return(n<0?'-':'')+a.replace(/\B(?=(\d{3})+$)/g,'.')+','+b};
+function cell(c){const t=c[2]||'t';
+ if(t=='c')return`<td class="k"><input type="checkbox" data-k="${c[0]}" aria-label="${c[1]}"></td>`;
+ if(t=='s')return`<td><select data-k="${c[0]}" aria-label="${c[1]}" title="ER = Erario · RG = Regione · EL = Ente locale"><option></option><option>EL</option><option>ER</option><option>RG</option></select></td>`;
+ return`<td><input data-k="${c[0]}" class="${t}" autocomplete="off" aria-label="${c[1]}"></td>`}
+function build(id,host){const g=S[id],k=g.c.length-2;
+ let h=`<section class="card"><div class="ch"><h2>${g.n}</h2>${g.L?`<span class="chip">${g.L[0]} · ${g.L[1]}</span>`:''}</div><div class="sc"><table class="f" data-s="${id}"><thead><tr>${g.c.map(c=>`<th class="${c[2]||'t'}">${c[0]=='sez'?c[1]+'<button type="button" class="info" aria-label="Informazioni sulla sezione">i</button>':c[1]}</th>`).join('')}</tr></thead><tbody>`;
+ for(let i=0;i<g.r;i++)h+='<tr>'+g.c.map(cell).join('')+'</tr>';
+ const x=g.L?g.L[0]:'',y=g.L?g.L[1]:'';
+ h+=`</tbody><tfoot><tr><td colspan="${k}" class="r">${g.L?`TOTALI ${x} / ${y}`:'TOTALI'}</td><td class="m" data-t="deb">0,00</td><td class="m" data-t="cred">0,00</td></tr>
+ <tr><td colspan="${k}" class="r">${g.L?`SALDO (${x} − ${y})`:'TOTALE (debiti − crediti)'}</td><td colspan="2" class="m" data-t="sal">0,00</td></tr></tfoot></table></div></section>`;
+ host.insertAdjacentHTML('beforeend',h)}
+['ER','INPS','RG','EL','AE'].forEach(i=>build(i,$('#ord')));
+build('SM',$('#sem'));
+
+function calc(){let D=0,C=0,SD=0,SC=0;
+ $$('table.f').forEach(t=>{let d=0,c=0;
+  t.querySelectorAll('tbody tr').forEach(r=>{d+=num(r.querySelector('[data-k=deb]').value);c+=num(r.querySelector('[data-k=cred]').value)});
+  const q=k=>t.querySelector('[data-t='+k+']');q('deb').textContent=fmt(d);q('cred').textContent=fmt(c);q('sal').textContent=fmt(d-c);
+  if(t.dataset.s!='SM'){D+=d;C+=c}else{SD=d;SC=c}});
+ const sm=document.body.dataset.m=='s',a=sm?SD:D,b=sm?SC:C;
+ $('#fD').textContent=fmt(a);$('#fC').textContent=fmt(b);$('#fS').textContent=fmt(a-b)}
+
+let tt;function toast(m,w,ms){const t=$('#toast');t.textContent=m;t.className=w?'w':'';t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',ms||2800)}
+$('#toast').onclick=()=>$('#toast').style.display='none';
+const warn=e=>toast(WM[e.sec](e.code),1,7500);
+
+document.addEventListener('input',e=>{if(e.target.closest('table.f'))calc()});
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest('table.f'))return;
+ if(t.classList.contains('m')&&t.value.trim())t.value=fmt(num(t.value));
+ if(document.body.dataset.m=='s'&&t.dataset.k=='tributo'){const v=t.value.trim().toUpperCase();t.value=v;const x=DB.find(d=>d.code==v);if(x&&BLK[x.sec]){t.value='';warn(x)}}
+ calc()});
+
+function setMode(m){document.body.dataset.m=m;
+ $$('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.m==m));
+ $('#ttl').textContent=m=='o'?'MODELLO F24 ORDINARIO':'MODELLO F24 SEMPLIFICATO';calc()}
+$$('.seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+
+function reset(){$$('.sheet input').forEach(i=>i.type=='checkbox'?i.checked=false:i.value='');$$('.sheet select').forEach(s=>s.value='');$('#tip').hidden=true;calc()}
+$('#rst').onclick=reset;$('#go').onclick=()=>producePdf();
+
+/* ===== INSERIMENTO CODICI ===== */
+function freeRow(t,key){return[...t.querySelectorAll('tbody tr')].find(r=>!r.querySelector('[data-k='+key+']').value)}
+function use(code){const e=DB.find(x=>x.code==code),m=document.body.dataset.m;
+ if(m=='s'&&BLK[e.sec])return warn(e);
+ if(e.sec=='ELIDE'||e.sec=='F23')return toast('Codice di sola consultazione: non compilabile in questo simulatore.',1);
+ const id=m=='s'?'SM':e.sec,t=$(`table[data-s=${id}]`),key=e.kind=='ente'?'ente':(e.sec=='INPS'||e.sec=='AE'?'caus':'tributo'),r=freeRow(t,key);
+ if(!r)return toast('Nessuna riga libera in questa sezione: cancella una riga o azzera il modello.',1);
+ r.querySelector('[data-k='+key+']').value=code;
+ if(id=='SM')r.querySelector('[data-k=sez]').value=e.sec;
+ $('#pr').close();setMode(m);r.classList.add('hl');setTimeout(()=>r.classList.remove('hl'),2500);r.scrollIntoView({block:'center',behavior:'smooth'});
+ toast(`Codice ${code} inserito (${m=='s'?'F24 Semplificato':'sezione '+SEC[e.sec]}).`)}
+
+/* ===== PRONTUARIO ===== */
+let cat='ALL';
+function draw(){const q=nz($('#q').value).split(/\s+/).filter(Boolean);
+ const L=DB.filter(e=>(cat=='ALL'||e.cat==cat)&&(()=>{const h=nz(e.code+' '+e.desc+' '+CAT[e.cat]+' '+SEC[e.sec]+' '+e.kw);return q.every(t=>h.includes(t))})());
+ $('#res').innerHTML='<thead><tr><th>Codice</th><th>Descrizione</th><th>Categoria</th><th>Sezione F24</th><th>Compatibilità</th><th></th></tr></thead><tbody>'+L.map(e=>{
+  const ro=e.sec=='ELIDE'||e.sec=='F23',so=BLK[e.sec];
+  return`<tr><td><b>${e.code}</b></td><td>${e.desc}</td><td>${CAT[e.cat]}</td><td><span class="bd">${SEC[e.sec]}</span></td><td>${ro?'Solo consultazione':so?'Solo Ordinario':'Ordinario e Semplificato'}</td><td class="a">${ro?'<span class="ro">Solo consultazione – Modello '+(e.sec=='F23'?'F23':'ELIDE')+'</span>':`<button class="use" data-u="${e.code}">Usa questo codice</button>`}<button data-cp="${e.code}">Copia</button></td></tr>`}).join('')+'</tbody>';
+ $('#cnt').textContent=`${L.length} codici su ${DB.length}`+(L.length?'':' – nessun risultato: prova con un altro termine.');
+ $('#note').textContent=NOTE[cat]||''}
+$('#chips').innerHTML=['ALL',...Object.keys(CAT)].map(c=>`<button data-ct="${c}" class="${c=='ALL'?'on':''}">${c=='ALL'?'Tutti':CAT[c]}</button>`).join('');
+$('#chips').onclick=e=>{const c=e.target.dataset.ct;if(!c)return;cat=c;$$('#chips button').forEach(b=>b.classList.toggle('on',b.dataset.ct==c));draw()};
+$('#q').oninput=draw;
+$('#res').onclick=e=>{const u=e.target.dataset.u,c=e.target.dataset.cp;if(u)use(u);if(c){navigator.clipboard&&navigator.clipboard.writeText(c).catch(()=>{});toast(`Codice ${c} copiato.`)}};
+$('#open').onclick=()=>{$('#pr').showModal();draw();$('#q').focus()};
+$('#cl').onclick=()=>$('#pr').close();
+$('#pr').onclick=e=>{if(e.target==$('#pr'))$('#pr').close()};
+
+/* ===== CASI DI STUDIO (dati fittizi) ===== */
+const CASI=[
+{t:'1. Forfettario: imposta sostitutiva + Gestione Separata + bollo e-fatture',m:'o',
+ n:'Un professionista in regime forfettario versa in un unico F24 saldo e primo acconto dell\'imposta sostitutiva (1792, 1790), il bollo del 4° trimestre sulle e-fatture (2524) e i contributi alla Gestione Separata (PXX, sezione INPS).',
+ c:{cf:'RSSMRA85T10L219Q',cogn:'Rossi',nome:'Mario',nasc:'10/12/1985',sesso:'M',comn:'Torino',pvn:'TO',dom:'Torino (TO), via Roma 1'},
+ r:[['ER',{tributo:'1792',anno:'2025',deb:'1850'}],['ER',{tributo:'1790',anno:'2026',deb:'925'}],['ER',{tributo:'2524',anno:'2025',deb:'32'}],['INPS',{caus:'PXX',da:'01/2025',a:'12/2025',deb:'1480'}]]},
+{t:'2. Impresa SRL: liquidazione IVA + ritenute + IRES',m:'o',
+ n:'Una SRL versa l\'IVA di novembre (6011), le ritenute su lavoro dipendente (1001) e autonomo (1040) con mese di riferimento 0011, e IRES saldo e acconto (2003, 2001), tutto nella sezione Erario.',
+ c:{cf:'01234567890',cogn:'Alfa Servizi S.r.l.',dom:'Torino (TO), corso Vittorio Emanuele 10'},
+ r:[['ER',{tributo:'6011',anno:'2026',deb:'4320'}],['ER',{tributo:'1001',rate:'0011',anno:'2026',deb:'1250'}],['ER',{tributo:'1040',rate:'0011',anno:'2026',deb:'380'}],['ER',{tributo:'2003',anno:'2025',deb:'3150'}],['ER',{tributo:'2001',anno:'2026',deb:'2520'}]]},
+{t:'3. Privato: IMU seconde case + addizionale comunale (F24 Semplificato)',m:'s',
+ n:'Un privato paga con l\'F24 Semplificato l\'IMU a saldo su due seconde case (3918, casella Saldo, 2 immobili) e l\'addizionale comunale IRPEF a saldo (3844). In «Codice ente» va il codice catastale del Comune.',
+ c:{cf:'VRDLGU70A01L219T',cogn:'Verdi',nome:'Luigi',nasc:'01/01/1970',sesso:'M',comn:'Torino',pvn:'TO',dom:'Torino (TO), via Garibaldi 5'},
+ r:[['SM',{sez:'EL',tributo:'3918',ente:'L219',sal:1,nimm:'2',anno:'2026',deb:'1180'}],['SM',{sez:'EL',tributo:'3844',ente:'L219',anno:'2025',deb:'210'}]]}];
+$('#cs').innerHTML='<option value="">Casi di studio…</option>'+CASI.map((c,i)=>`<option value="${i}">${c.t}</option>`).join('');
+$('#cs').onchange=e=>{const c=CASI[e.target.value];e.target.value='';if(!c)return;reset();setMode(c.m);
+ for(const k in c.c)$(`[data-c=${k}]`).value=c.c[k];
+ c.r.forEach(([id,o])=>{const r=$$(`table[data-s=${id}] tbody tr`).find(r=>[...r.querySelectorAll('input,select')].every(i=>i.type=='checkbox'?!i.checked:!i.value));
+  for(const k in o){const el=r.querySelector('[data-k='+k+']');if(el.type=='checkbox')el.checked=!!o[k];else el.value=el.classList.contains('m')?fmt(num(o[k])):o[k]}});
+ $('#tip').textContent=c.n;$('#tip').hidden=false;calc()};
+
+/* ===== INFO SEZIONE ===== */
+const SI=document.createElement('div');SI.id='sectip';SI.hidden=true;
+SI.innerHTML='<b>Sezione</b>: indica il destinatario tramite sigla:<ul><li><b>ER (Erario)</b>: imposte statali (es. IRPEF, IVA, tributi erariali).</li><li><b>RG (Regione)</b>: imposte e addizionali regionali.</li><li><b>EL (Ente locale)</b>: tributi comunali o locali (es. IMU, TARI).</li></ul>';
+document.body.append(SI);
+function showTip(b){const r=b.getBoundingClientRect();SI.hidden=false;SI.style.top=(r.bottom+8)+'px';SI.style.left=Math.max(8,Math.min(r.left-20,innerWidth-SI.offsetWidth-8))+'px'}
+document.addEventListener('mouseover',e=>{const b=e.target.closest&&e.target.closest('.info');if(b)showTip(b)});
+document.addEventListener('mouseout',e=>{if(e.target.closest&&e.target.closest('.info'))SI.hidden=true});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.info');if(b){e.preventDefault();showTip(b)}else SI.hidden=true});
+document.addEventListener('focusin',e=>{const b=e.target.closest&&e.target.closest('.info');if(b)showTip(b)});
+document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('.info'))SI.hidden=true});
+
+/* ===== PRODUCI F24 (PDF generato senza librerie esterne) ===== */
+function producePdf(){
+ const m=document.body.dataset.m,W=595.28,H=841.89,X=30,CW=W-2*X,L=[];
+ const BL='#1d4f91',TI='#e4edf8',IN='#0f2a4d';
+ const col=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255].map(v=>(v/255).toFixed(3)).join(' ')};
+ const cw=ch=>/[MW]/.test(ch)?.83:/[0-9]/.test(ch)?.556:/[A-Z]/.test(ch)?.68:/[ilj.,:;'|! ]/.test(ch)?.28:/[mw]/.test(ch)?.8:.52;
+ const tw=(s,z,b)=>[...s].reduce((a,ch)=>a+cw(ch),0)*z*(b?1.07:1);
+ const san=s=>String(s==null?'':s).replace(/[–—−]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x20-\xFF]/g,'?');
+ const esc=s=>s.replace(/[\\()]/g,'\\$&');
+ const rect=(x,y,w,h,f,s)=>L.push(`q ${f?col(f)+' rg ':''}${s?col(s)+' RG ':''}0.6 w ${x.toFixed(2)} ${(H-y-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re ${f&&s?'B':f?'f':'S'} Q`);
+ const txt=(x,y,s,z,b,c,al,w)=>{s=san(s);if(!s)return;if(w)while(s&&tw(s,z,b)>w)s=s.slice(0,-1);const t=tw(s,z,b);if(al=='r')x+=w-t;else if(al=='c')x+=(w-t)/2;L.push(`BT /${b?'F2':'F1'} ${z} Tf ${col(c||IN)} rg ${x.toFixed(2)} ${(H-y).toFixed(2)} Td (${esc(s)}) Tj ET`)};
+ const wrap=(s,w,z)=>{const o=[];let c='';for(const wd of san(s).split(' ')){const n=c?c+' '+wd:wd;if(tw(n,z)>w&&c){o.push(c);c=wd}else c=n}if(c)o.push(c);return o};
+ const bar=(y,t)=>{rect(X,y,CW,12,BL,BL);txt(X+5,y+8.6,t,7.5,1,'#ffffff');return y+12};
+ const WT={tributo:8,anno:6,rate:10,caus:8,matr:13,da:9,a:7,sede:7,ente:8,reg:6,nimm:6};
+ function grid(id,y,rh){const g=S[id],hh=24,tab=$(`table[data-s=${id}]`);
+  const wt=g.c.map(c=>c[2]=='c'?3.5:c[2]=='s'?5:c[2]=='m'?10:(WT[c[0]]||8)),sum=wt.reduce((a,b)=>a+b),ws=wt.map(v=>v/sum*CW);
+  let x=X;const xs=ws.map(w=>{const o=x;x+=w;return o});
+  g.c.forEach((c,i)=>{rect(xs[i],y,ws[i],hh,TI,BL);wrap(c[1],ws[i]-4,5).slice(0,4).forEach((l,j)=>txt(xs[i]+2,y+7+j*5.6,l,5,1,BL))});
+  y+=hh;
+  tab.querySelectorAll('tbody tr').forEach(r=>{g.c.forEach((c,i)=>{rect(xs[i],y,ws[i],rh,'#ffffff',BL);const el=r.querySelector('[data-k='+c[0]+']');
+   if(c[2]=='c'){if(el.checked)txt(xs[i],y+rh-3.8,'X',8,1,IN,'c',ws[i])}
+   else{const v=el.value.trim();if(v)txt(xs[i]+2,y+rh-3.8,c[2]=='m'?fmt(num(v)):v,7.5,0,IN,c[2]=='m'?'r':'l',ws[i]-4)}});y+=rh});
+  const k=g.c.length-2,tx=xs[k],tws=ws[k]+ws[k+1],q=t=>tab.querySelector('[data-t='+t+']').textContent;
+  rect(xs[k],y,ws[k],rh,TI,BL);rect(xs[k+1],y,ws[k+1],rh,TI,BL);
+  txt(X,y+rh-3.8,g.L?`TOTALI ${g.L[0]} / ${g.L[1]}`:'TOTALI',7,1,BL,'r',tx-X-4);
+  txt(xs[k]+2,y+rh-3.8,q('deb'),8,1,IN,'r',ws[k]-4);txt(xs[k+1]+2,y+rh-3.8,q('cred'),8,1,IN,'r',ws[k+1]-4);y+=rh;
+  rect(tx,y,tws,rh,'#ffffff',BL);txt(X,y+rh-3.8,g.L?`SALDO (${g.L[0]} - ${g.L[1]})`:'TOTALE (debiti - crediti)',7,1,BL,'r',tx-X-4);txt(tx+2,y+rh-3.8,q('sal'),8.5,1,IN,'r',tws-4);
+  return y+rh+5}
+ /* intestazione */
+ rect(0,0,W,52,BL);txt(X,36,'F24',28,1,'#ffffff');
+ txt(X+66,23,'AGENZIA DELLE ENTRATE',11,1,'#ffffff');
+ txt(X+66,38,'MODELLO DI PAGAMENTO UNIFICATO - '+(m=='o'?'ORDINARIO':'SEMPLIFICATO'),8,0,'#ffffff');
+ /* contribuente */
+ let y=bar(60,'CONTRIBUENTE');
+ const cv=k=>$(`[data-c=${k}]`).value.trim();
+ const box=(x,y,w,l,v)=>{rect(x,y,w,24,'#ffffff',BL);txt(x+3,y+7,l,5,1,BL,'l',w-6);txt(x+3,y+19,v,9,1,IN,'l',w-6)};
+ box(X,y,150,'CODICE FISCALE',cv('cf'));box(X+150,y,235,'COGNOME, DENOMINAZIONE O RAGIONE SOCIALE',cv('cogn'));box(X+385,y,CW-385,'NOME',cv('nome'));y+=24;
+ box(X,y,80,'DATA DI NASCITA',cv('nasc'));box(X+80,y,40,'SESSO',cv('sesso'));box(X+120,y,190,'COMUNE (O STATO ESTERO) DI NASCITA',cv('comn'));box(X+310,y,40,'PROV.',cv('pvn'));box(X+350,y,CW-350,'DOMICILIO FISCALE',cv('dom'));y+=29;
+ /* sezioni */
+ if(m=='o')['ER','INPS','RG','EL','AE'].forEach(id=>{y=bar(y,'SEZIONE '+S[id].n.toUpperCase());y=grid(id,y,13)});
+ else{y=bar(y,S.SM.n.toUpperCase());y=grid('SM',y,16)}
+ /* saldo finale */
+ rect(X,y,CW,24,TI,BL);
+ txt(X+6,y+15,'TOTALE A DEBITO  '+$('#fD').textContent,8.5,1,IN);txt(X+185,y+15,'TOTALE A CREDITO  '+$('#fC').textContent,8.5,1,IN);
+ txt(X,y+16,'SALDO FINALE  '+$('#fS').textContent,11,1,BL,'r',CW-8);
+ /* piè di pagina */
+ const dt=new Date().toLocaleDateString('it-IT');
+ txt(X,H-26,'Documento generato con il Simulatore F24 - Versione Education - '+dt,6.5,0,'#55698a');
+ txt(X,H-16,'FAC-SIMILE AD USO DIDATTICO - NON VALIDO PER IL PAGAMENTO',7,1,'#b3261e');
+ /* assemblaggio file PDF */
+ const c=L.join('\n'),o=[];
+ o[1]='<</Type/Catalog/Pages 2 0 R>>';
+ o[2]='<</Type/Pages/Kids[3 0 R]/Count 1>>';
+ o[3]='<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</Font<</F1 5 0 R/F2 6 0 R>>>>/Contents 4 0 R>>';
+ o[4]=`<</Length ${c.length}>>\nstream\n${c}\nendstream`;
+ o[5]='<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>';
+ o[6]='<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>';
+ let s='%PDF-1.4\n';const xo=[];
+ for(let i=1;i<=6;i++){xo[i]=s.length;s+=`${i} 0 obj\n${o[i]}\nendobj\n`}
+ const xr=s.length;
+ s+='xref\n0 7\n0000000000 65535 f \n'+xo.slice(1).map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 7/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;
+ const u=URL.createObjectURL(new Blob([Uint8Array.from(s,ch=>ch.charCodeAt(0)&255)],{type:'application/pdf'}));
+ const a=document.createElement('a');a.href=u;a.download='F24-'+(m=='o'?'ordinario':'semplificato')+'-facsimile.pdf';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+ toast('PDF del fac-simile generato: lo trovi nei download.')}
+
+calc();
+</script>
+</body>
+</html>
